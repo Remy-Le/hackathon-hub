@@ -419,9 +419,118 @@ function slideSingleC(r){
     + '<div style="flex:1"><div class="ev-name" style="font-size:36px;line-height:1.15">'+esc(e.name)+'</div><div class="ev-meta" style="font-size:24px;margin-top:10px;display:flex;align-items:center;gap:12px">'+(NON_COUNTRY?'':flag(e.code,24))+esc(e.loc)+'</div>'+tags(e.tags,19,e.price,e.perks)+'</div></div>').join("")+'</div>';
   return singleShell(r, head, body);
 }
+// D: compact headline + two-column event cards (fits ~6-9 events on one slide)
+function slideSingleD(r){
+  const head = '<div style="margin-top:30px"><div class="foot-mono" style="font-size:20px">PUBLISHED · '+esc(WEEK)+'</div><div style="margin-top:14px">'+singleHeadline(62)+'</div></div>';
+  const body = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px">'+singleFlat(r).map(e=>'<div style="padding:20px 22px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.035)">'
+    + '<div style="display:flex;align-items:center;gap:12px">'+(NON_COUNTRY?'':flag(e.code,20))+'<span class="ev-meta" style="font-size:20px">'+esc(e.loc)+' · <b>'+esc(e.date)+'</b></span></div>'
+    + '<div class="ev-name" style="font-size:27px;line-height:1.15;margin-top:8px">'+esc(e.name)+'</div>'+tags(e.tags,15,e.price,e.perks)+'</div>').join("")+'</div>';
+  return singleShell(r, head, body, '80px 88px');
+}
+// E: giant count (as in B) + two-column event cards (as in D) - for 6-10 events
+function slideSingleE(r){
+  const s = TOTAL===1 ? "" : "s";
+  const head = '<div style="margin-top:26px;display:flex;align-items:center;gap:32px"><div style="font-size:270px;line-height:.82;font-weight:900;letter-spacing:-.05em;color:#1e96f0">'+TOTAL+'</div>'
+    + '<div><div class="foot-mono" style="font-size:20px">PUBLISHED · '+esc(WEEK)+'</div><div style="font-size:52px;line-height:1.05;font-weight:900;letter-spacing:-.03em;margin-top:12px">new '+(NON_COUNTRY?esc(NON_COUNTRY_WORD)+' ':'')+'hackathon'+s+'<br>'+(NON_COUNTRY?'':'in '+esc(LABEL)+'<br>')+'<span style="color:#1e96f0">'+esc(PERIOD)+'</span></div></div></div>';
+  const body = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px">'+singleFlat(r).map(e=>'<div style="padding:20px 22px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.035)">'
+    + '<div style="display:flex;align-items:center;gap:12px">'+(NON_COUNTRY?'':flag(e.code,20))+'<span class="ev-meta" style="font-size:20px">'+esc(e.loc)+' · <b>'+esc(e.date)+'</b></span></div>'
+    + '<div class="ev-name" style="font-size:27px;line-height:1.15;margin-top:8px">'+esc(e.name)+'</div>'+tags(e.tags,15,e.price,e.perks)+'</div>').join("")+'</div>';
+  return singleShell(r, head, body, '80px 88px');
+}
+/* ---------- Multi-region compact modes (--single=dense|top|summary): fewer slides for big pan-Europe posts ---------- */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dateKey(d){ const t=d.split(' '); const day=parseInt(t[0],10); let mo=0; for(const x of t){ const i=MONTHS.indexOf(x); if(i>=0){ mo=i; break; } } return (mo<3?mo+12:mo)*100+day; }
+function priceVal(p){ if(!p) return -1; const n=parseInt(p.replace(/[^0-9]/g,''),10)||0; return p.indexOf('SEK')===0 ? n*0.09 : n; }
+function rankCmp(a,b){ return (priceVal(b.price)-priceVal(a.price)) || ((b.perks||[]).length-(a.perks||[]).length) || (dateKey(a.date)-dateKey(b.date)); }
+function regionEvents(r){ return r.countries.flatMap(c=>c.events.map(e=>Object.assign({code:c.code,cname:c.name,rname:r.name},e))); }
+function cardCompact(e, rank){
+  return '<div style="padding:20px 22px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.035)">'
+    + '<div style="display:flex;align-items:center;gap:12px">'+(rank?'<span style="font-size:30px;font-weight:900;color:#1e96f0;min-width:44px">'+rank+'</span>':'')+flag(e.code,20)+'<span class="ev-meta" style="font-size:20px">'+esc(e.loc)+' · <b>'+esc(e.date)+'</b></span></div>'
+    + '<div class="ev-name" style="font-size:27px;line-height:1.15;margin-top:8px">'+esc(e.name)+'</div>'+tags(e.tags,15,e.price,e.perks)+'</div>';
+}
+function cardWide(e){
+  return '<div style="margin-top:20px;padding:26px 30px;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(255,255,255,.035)">'
+    + '<div style="display:flex;align-items:center;gap:14px">'+flag(e.code,26)+'<span class="ev-meta" style="font-size:24px">'+esc(e.loc)+' · <b>'+esc(e.date)+'</b></span></div>'
+    + '<div class="ev-name" style="font-size:38px;line-height:1.15;margin-top:12px">'+esc(e.name)+'</div>'+tags(e.tags,19,e.price,e.perks)+'</div>';
+}
+function regionHead(r, i, tail){
+  return '<div style="margin-top:30px"><div class="foot-mono" style="font-size:20px">REGION '+(i+1)+' / '+NREGIONS+'</div>'
+    + '<div style="display:flex;align-items:baseline;gap:20px;margin-top:6px"><div style="font-size:64px;font-weight:900;letter-spacing:-.03em">'+esc(regionDisplayName(r))+'</div><div style="font-size:28px;font-weight:800;color:#1e96f0">'+tail+'</div></div>'
+    + (NON_COUNTRY?'':'<div style="margin-top:10px">'+flagRow(r.codes,24)+'</div>')+'</div>';
+}
+function pageShell(head, body, pageNo, pageCount){
+  return '<div class="card" style="height:1350px;padding:80px 88px">'+deco+'<div class="inner">'+brand(esc(WEEK))+head
+    + '<div class="rbody" style="flex:1;overflow:hidden"><div class="rbody-in">'+body+'</div></div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:20px"><div class="foot-mono" style="font-size:15px">→ ALL EVENTS + FILTER · LINK IN COMMENTS</div>'
+    + (pageCount>1?'<div class="foot-mono" style="font-size:15px">'+pageNo+'/'+pageCount+'</div>':'')+'</div></div></div>';
+}
+// dense: cover + region pages of up to 10 two-column cards (evenly split)
+function buildDense(){
+  const pages = [];
+  // rough card-height estimate (px at 1350): meta row + title lines + tag rows; a grid row is as tall as its taller card
+  function estH(e){
+    const lines = e.name.length>34 ? 2 : 1; let rows = 1, w = 0;
+    const items = []; if(e.price) items.push(e.price.length*10+60); (e.perks||[]).forEach(p=>items.push(p.length*10+60)); (e.tags||[]).forEach(t=>items.push((SHORT_TAGS[t]||t).length*9.5+34));
+    items.forEach(x=>{ if(w+x>560 && w>0){ rows++; w=0; } w += x+8; });
+    return 86 + lines*33 + rows*42;
+  }
+  REGIONS.forEach((r,i)=>{
+    const ev = regionEvents(r), n = ev.length; let cur = [], used = 0;
+    for(let k=0;k<ev.length;k+=2){
+      const pair = ev.slice(k,k+2), h = Math.max.apply(null, pair.map(estH));
+      const add = h + (cur.length?16:0);
+      if(cur.length && used+add>900){ pages.push({r:r,i:i,ev:cur,n:n}); cur = []; used = 0; }
+      used += h + (cur.length?16:0); cur = cur.concat(pair);
+    }
+    if(cur.length) pages.push({r:r,i:i,ev:cur,n:n});
+  });
+  const slides = [slideCover()], names = ['00-cover'];
+  pages.forEach((pg,k)=>{
+    slides.push(pageShell(regionHead(pg.r,pg.i,pg.n+' new'),'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px">'+pg.ev.map(e=>cardCompact(e)).join('')+'</div>',k+1,pages.length));
+    names.push(String(k+1).padStart(2,'0')+'-'+slugify(pg.r.name)+'-dense');
+  });
+  return {slides:slides, names:names};
+}
+// top: cover + one slide per region with its 5 best events (prize, perks, soonest date)
+function buildTop(){
+  const slides = [slideCover()], names = ['00-cover'];
+  REGIONS.forEach((r,i)=>{
+    const ev = regionEvents(r).sort(rankCmp), top = ev.slice(0,5);
+    const tail = ev.length>5 ? 'top 5 of '+ev.length : (ev.length===1?'1 event':'all '+ev.length);
+    slides.push(pageShell(regionHead(r,i,tail), '<div style="display:flex;flex-direction:column;gap:14px;margin-top:22px">'+top.map(e=>cardWide(e).replace('margin-top:20px;padding:26px 30px','padding:18px 28px').replace('font-size:38px','font-size:33px')).join('')+'</div>', 0, 0));
+    names.push(String(i+1).padStart(2,'0')+'-'+slugify(r.name)+'-top');
+  });
+  return {slides:slides, names:names};
+}
+// summary: slide 1 = giant total + counts per region/country, slide 2 = top 10 overall by prize
+function buildSummary(){
+  const blocks = REGIONS.map(r=>{
+    const n = r.countries.reduce((m,c)=>m+c.events.length,0);
+    const lines = r.countries.filter(c=>c.events.length).slice().sort((a,b)=>b.events.length-a.events.length).map(c=>esc(c.name)+' <b>'+c.events.length+'</b>').join(' · ');
+    return '<div style="padding:22px 26px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.035)">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:30px;font-weight:800">'+esc(regionDisplayName(r))+'</div><div style="font-size:44px;font-weight:900;color:#1e96f0">'+n+'</div></div>'
+      + (NON_COUNTRY?'':'<div style="margin-top:8px">'+flagRow(r.countries.filter(c=>c.events.length).map(c=>c.code),20)+'</div>')
+      + (r.countries.length>1 ? '<div class="ev-meta" style="font-size:19px;line-height:1.5;margin-top:10px">'+lines+'</div>' : '')
+      + '</div>';
+  }).join('');
+  const s1 = '<div class="card" style="height:1350px;padding:80px 88px">'+deco+'<div class="inner">'+brand('NEW HACKATHONS · '+esc(LABEL.toUpperCase()))
+    + '<div style="margin-top:34px;display:flex;align-items:center;gap:36px"><div style="font-size:300px;line-height:.82;font-weight:900;letter-spacing:-.05em;color:#1e96f0">'+TOTAL+'</div>'
+    + '<div><div class="foot-mono" style="font-size:20px">PUBLISHED · '+esc(WEEK)+'</div><div style="font-size:58px;line-height:1.05;font-weight:900;letter-spacing:-.03em;margin-top:12px">new hackathons<br>in '+esc(LABEL)+'</div></div></div>'
+    + '<div class="rbody" style="flex:1;overflow:hidden;margin-top:34px"><div class="rbody-in" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+blocks+'</div></div>'
+    + '<div class="foot-mono" style="font-size:16px;margin-top:20px">→ ALL EVENTS + FILTER · LINK IN COMMENTS</div></div></div>';
+  const seen = {}, top = REGIONS.flatMap(regionEvents).sort(rankCmp).filter(e=>{ if(seen[e.name]) return false; seen[e.name]=1; return true; }).slice(0,10);
+  const head2 = '<div style="margin-top:30px"><div class="foot-mono" style="font-size:20px">PUBLISHED · '+esc(WEEK)+'</div><div style="font-size:64px;line-height:1.02;font-weight:900;letter-spacing:-.03em;margin-top:12px">Top 10 <span style="color:#1e96f0">by prize</span></div></div>';
+  const s2 = pageShell(head2,'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px">'+top.map((e,k)=>cardCompact(e,k+1)).join('')+'</div>',0,0);
+  return {slides:[s1,s2], names:['00-summary','01-top10']};
+}
 const SINGLE = ${JSON.stringify(single || null)};
-if(SINGLE){
-  document.getElementById("slidesA").innerHTML = '<div class="scaler">'+({a:slideSingleA,b:slideSingleB,c:slideSingleC})[SINGLE](REGIONS[0])+'</div>';
+const MULTI_BUILD = {dense:buildDense, top:buildTop, summary:buildSummary};
+if(SINGLE && MULTI_BUILD[SINGLE]){
+  const res = MULTI_BUILD[SINGLE]();
+  document.getElementById("slidesA").innerHTML = res.slides.map(h=>'<div class="scaler">'+h+'</div>').join('');
+  window.__slideNames = res.names;
+} else if(SINGLE){
+  document.getElementById("slidesA").innerHTML = '<div class="scaler">'+({a:slideSingleA,b:slideSingleB,c:slideSingleC,d:slideSingleD,e:slideSingleE})[SINGLE](REGIONS[0])+'</div>';
   window.__slideNames = ['00-'+slugify(REGIONS[0].name)];
 }
 
