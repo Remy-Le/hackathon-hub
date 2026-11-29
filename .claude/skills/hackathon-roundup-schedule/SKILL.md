@@ -13,7 +13,8 @@ Schedules one region's rendered text post to Buffer/LinkedIn. Assumes `hackathon
 
 - Organization "My Organization" (support@hackathon-hub.de): `6a831405c2f6a4bc978574f6`. LinkedIn page "Hackathon Hub": `6a831511ccaf649a67c1a854`. Re-list channels only if a call with these IDs fails.
 - The weekly roundup goes out **Monday 10:00 Europe/Paris** (`customScheduled`, Paris UTC offset, `schedulingType: automatic`), unless the user gives another time.
-- The first comment is `first-comment.txt` from `render-posts.js` (already measured against the 1,250 cap, falling back from per-country to per-region to master link only).
+- **Whole-Europe weekly: post `top10-post.txt` (not the full list) with `top10-comment.txt` as the first comment.** Both come from `render-posts.js`. The decision tree in Step 1 applies to single-region posts, or when the user asks for the full list.
+- For those, the first comment is `first-comment.txt` from `render-posts.js` (already measured against the 1,250 cap, falling back from per-country to per-region to master link only).
 - Carousel PNGs are added by the user in the Buffer app after scheduling, since the MCP can't upload local files. Ask before scheduling if that hasn't been agreed, and remind them in the reply.
 
 ## Buffer setup

@@ -5,6 +5,7 @@
 //   post-compact-single.md  only when post-compact.md > 2,900 UTF-16 units (Rule 9)
 //   post-regions.md         region -> country counts (hackathon-roundup-format-regions, Rule 8)
 //   first-comment.txt       hackathonhub.eu filter links for Buffer's LinkedIn first comment (<= 1,250 chars)
+//   top10-post.txt, top10-comment.txt, post-top10.md   the short "top 10" post and its first comment
 //
 // Usage: node render-posts.js --data=weekly-roundup-YYYY-MM-DD[/<region-slug>]/data.js
 // Generic and shared like build-new-roundup.js: never edit it per run. The skills above stay the
@@ -127,6 +128,61 @@ regions.forEach((r, i) => {
     r.countries.forEach(c => reg.push(`${flag(c.code)} ${bold(c.name)} (${bold(String(c.events.length))})`));
 });
 write('post-regions.md', join(reg));
+
+// ---- top 10 ("curated" short post, the usual pan-Europe weekly format since 2026-11-02)
+//   top10-post.txt     the post body to paste/schedule (no trailing newline)
+//   top10-comment.txt  its first comment: master link + the 5 fixed region links (full country lists)
+//   post-top10.md      both together, for the record
+// Ranking: prize converted to EUR, highest first; then earliest start date; then data.js order.
+// Events that have already started on posting day (the Monday after the published-since week)
+// are left out, and so are repeated titles.
+const TO_EUR = { '€': 1, 'CHF': 1.07, '£': 1.17, 'US$': 0.92, 'SEK': 0.09, 'NOK': 0.086, 'DKK': 0.134,
+  'PLN': 0.23, 'CZK': 0.04, 'HUF': 0.0025, 'RON': 0.2, 'TRY': 0.027 };
+function prizeEur(p) {
+  if (!p) return -1;
+  const n = parseFloat(p.replace(/[^0-9.]/g, '')) || 0;
+  const cur = Object.keys(TO_EUR).find(c => p.startsWith(c));
+  return n * (cur ? TO_EUR[cur] : 1); // a bare number is read as EUR
+}
+const sinceMonth = sinceDate.getUTCMonth();
+function startDate(d) { // "16-18 Dec" / "4 Feb" / "18 Nov - 31 Mar" -> UTC date of the first day
+  const t = d.match(/^(\d{1,2})(?:-\d{1,2})?\s*([A-Za-z]{3})?/), mon = (d.match(/[A-Za-z]{3}/) || [])[0];
+  const mo = MONTHS.indexOf((t && t[2] || mon || '').toLowerCase());
+  if (!t || mo < 0) return null;
+  const year = sinceDate.getUTCFullYear() + (mo < sinceMonth - 1 ? 1 : 0);
+  return new Date(Date.UTC(year, mo, +t[1]));
+}
+const postDay = new Date(sinceDate.getTime() + 7 * 864e5);
+const seen = new Set();
+const ranked = regions.flatMap(r => r.countries.flatMap(c => c.events))
+  .map((e, i) => ({ e, i, eur: prizeEur(e.price), start: startDate(e.date) }))
+  .filter(x => !x.start || x.start >= postDay)
+  .sort((a, b) => (b.eur - a.eur) || ((a.start || 0) - (b.start || 0)) || (a.i - b.i))
+  .filter(x => !seen.has(x.e.name) && seen.add(x.e.name))
+  .slice(0, 10);
+const topPrize = ranked.find(x => x.e.price);
+const kShort = p => { // "€10,000" -> "€10k", "US$2,500" -> "US$2.5k", "CHF 2,000" -> "CHF 2k"
+  const n = parseFloat(p.replace(/[^0-9.]/g, '')), pre = p.replace(/[0-9.,]+.*$/, '');
+  return n >= 1000 ? `${pre}${+(n / 1000).toFixed(1)}k` : p;
+};
+const topLines = [
+  `${label} just got ${TOTAL} new hackathons.`,
+  `Here are our top ${ranked.length}${topPrize ? ` (up to ${kShort(topPrize.e.price)} prize)` : ''}:`, '',
+  ...ranked.flatMap((x, n) => [`${n + 1}) ${x.e.name}`, `${x.e.loc} · ${x.e.date}`, ...(x.e.price ? [`${x.e.price} prize`] : []), '']),
+  'All events + filter: link in the first comment 👇',
+];
+const topPost = topLines.join(EOL);
+write('top10-post.txt', topPost);
+const REGION_CODES = { // fixed, broad lists so late-added countries still show up under their region
+  'DACH': 'DE,AT,CH', 'Western Europe': 'FR,NL,BE,LU,IE,GB,UK', 'Northern Europe': 'SE,NO,DK,FI,IS,EE,LV,LT',
+  'Southern Europe': 'ES,PT,IT,GR,HR,SI,MT,CY,VA,SM,MC,AD,LI',
+  'Central & Eastern Europe': 'PL,CZ,SK,HU,RO,BG,RS,UA,AL,BA,MD,ME,MK,XK,TR,GE,AM,AZ,BY' };
+const topComment = join([bold('All new events since:'), link(), '', bold('By region:'),
+  ...Object.entries(REGION_CODES).map(([n, c]) => `${n}: ${link(c.split(','))}`)]);
+if (topComment.replace(/\r/g, '').length > COMMENT_CAP) throw new Error('top10-comment.txt is over the 1,250 cap');
+write('top10-comment.txt', topComment);
+write('post-top10.md', topPost + EOL + EOL + 'First comment (paste in Buffer, not part of the post):' + EOL + EOL + topComment);
+report.push(`top10-post.txt: ${topPost.length} chars, ${ranked.length} events`);
 
 report.push(`first-comment.txt: ${comment.length} chars`, `done: ${TOTAL} events, ${regions.length} region(s) -> ${dir}`);
 console.log(report.join('\n'));

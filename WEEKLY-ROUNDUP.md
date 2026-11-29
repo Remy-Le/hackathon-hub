@@ -74,17 +74,27 @@ It writes into the `data.js` folder:
 | `post-compact-single.md` | Only written when `post-compact.md` exceeds 2,900 UTF-16 units: as many events as fit, then "+N more hackathons in the carousel." |
 | `post-regions.md` | Region and country counts only. Internal, never posted |
 | `first-comment.txt` | Filter links for the LinkedIn first comment, at most 1,250 characters |
+| `top10-post.txt` | **The short "top 10" post. This is what gets posted for the whole-Europe weekly** |
+| `top10-comment.txt` | The top 10 post's first comment: the main link, plus one link per region with that region's full country list |
+| `post-top10.md` | Both of the above, for the record |
 
-Its output prints the lengths. LinkedIn counts UTF-16 units, so bold letters and flags count double. The 3-picks and top-10 formats (`hackathon-roundup-format-picks`, `post-top10.md`) are separate, made only when asked.
+Its output prints the lengths. LinkedIn counts UTF-16 units, so bold letters and flags count double.
+
+**Top 10 ranking** (in `render-posts.js`, checked against the 2026-11-09 and 2026-11-16 posts):
+1. Prize converted to EUR, highest first. CHF 2,000 ranks above €2,000.
+2. Then the earliest start date.
+3. Then the order in `data.js`.
+
+Events that have already started by posting day (the Monday after the published-since week) are left out, and so are repeated titles. The headline gives the top prize as "up to €10k prize". The list is mechanical, so read it before scheduling. If one organizer takes several slots (for example, three ETHERLAKEN editions), tell the user and let them decide whether to swap any out. The 3-picks format (`hackathon-roundup-format-picks`) is separate and made only when asked.
 
 ## 5. Schedule on Buffer
 
-Skill: `hackathon-roundup-schedule`. Choose which text to post:
-1. `post.md` with the bold stripped, if that is 2,900 units or less. This only happens for small single regions.
-2. Otherwise `post-compact.md`.
-3. Otherwise `post-compact-single.md`.
-
-The first comment is the content of `first-comment.txt`.
+Skill: `hackathon-roundup-schedule`. Which text to post:
+- **Whole-Europe weekly (the default):** post `top10-post.txt`, with `top10-comment.txt` as the first comment. The full list stays in the carousel images.
+- **A single region, or when the user asks for the full list:** use the fallback order below, with `first-comment.txt` as the first comment.
+  1. `post.md` with the bold stripped, if that is 2,900 units or less.
+  2. Otherwise `post-compact.md`.
+  3. Otherwise `post-compact-single.md`.
 
 | | |
 |---|---|
@@ -111,5 +121,6 @@ Commit `data.js`, `carousel.html`, the PNGs, the `post*.md` files and `first-com
 - [ ] Carousel built, `check-carousel.js` PASS, artifact published, QA report sent
 - [ ] PNGs rendered after the user's review; cover checked
 - [ ] `render-posts.js` run after the last `data.js` change
-- [ ] Buffer post scheduled in the right organization and channel, with the first comment; user told to add the PNGs
+- [ ] Top 10 read through (organizer repeats flagged)
+- [ ] Buffer post scheduled in the right organization and channel with the top 10 text and its first comment; user told to add the PNGs
 - [ ] Committed only when asked
