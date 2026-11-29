@@ -78,6 +78,8 @@ Publish the generated HTML (from `--out` above; `carousel-single-b.html` for a r
 Write a report in chat (not a file). Raw-source fidelity (event counts, dates/cities/prices, tags carried through, country membership) was already verified by `hackathon-roundup-parse`'s own QA pass — don't re-check it here. This pass only covers how `data.js` rendered into the carousel.
 
 ### A. Carousel internals
+Run `node check-carousel.js --html=<path to carousel.html>` (from `hackathon-spotlights/`) first. It checks slide names against cards and body overflow, and prints each slide's last lines so you can spot a country header left alone at the bottom. It must print `PASS`.
+
 
 - `window.__slideNames` length equals `cover + sum of region pages` (check the rendered page or `render-pngs.js`'s "found cards" log line).
 - Every long-form tag in `data.js` resolves through `build-new-roundup.js`'s `LONG_TO_SHORT_TAGS` table to a short form; an unmapped tag passes through unchanged — flag that as worth a second look, it likely needs a new table row.

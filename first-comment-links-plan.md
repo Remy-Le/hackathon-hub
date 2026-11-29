@@ -1,6 +1,6 @@
 # First-Comment Filter Links — Automation Plan
 
-*Plan for making `hackathon-roundup-parse` generate each region's hackathonhub.eu filter links automatically, instead of Rémy pasting them by hand every week. Not yet implemented — this is the plan to implement next time this skill is touched.*
+*Plan for making `hackathon-roundup-parse` generate each region's hackathonhub.eu filter links automatically, instead of Rémy pasting them by hand every week. Implemented differently (2026-11-29): `hackathon-spotlights/render-posts.js` computes the links from `data.js`'s `week` at render time and writes `first-comment.txt` plus the section in `post.md`. Nothing is added to `data.js`. Kept for the reasoning; see `WEEKLY-ROUNDUP.md` for the current process.*
 
 ---
 
