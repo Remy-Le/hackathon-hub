@@ -9,6 +9,14 @@ metadata:
 
 Schedules one region's rendered text post to Buffer/LinkedIn. Assumes `hackathon-roundup-format-full` (and, if needed, `hackathon-roundup-format-compact`) has already produced `post.md` for that region — this skill doesn't render text, it picks which already-rendered variant to post and handles the Buffer mechanics.
 
+## Known IDs and the usual slot
+
+- Organization "My Organization" (support@hackathon-hub.de): `6a831405c2f6a4bc978574f6`. LinkedIn page "Hackathon Hub": `6a831511ccaf649a67c1a854`. Re-list channels only if a call with these IDs fails.
+- The weekly roundup goes out **Monday 10:00 Europe/Paris** (`customScheduled`, Paris UTC offset, `schedulingType: automatic`), unless the user gives another time.
+- **Whole-Europe weekly: post `top10-post.txt` (not the full list) with `top10-comment.txt` as the first comment.** Both come from `render-posts.js`. The decision tree in Step 1 applies to single-region posts, or when the user asks for the full list.
+- For those, the first comment is `first-comment.txt` from `render-posts.js` (already measured against the 1,250 cap, falling back from per-country to per-region to master link only).
+- Carousel PNGs are added by the user in the Buffer app after scheduling, since the MCP can't upload local files. Ask before scheduling if that hasn't been agreed, and remind them in the reply.
+
 ## Buffer setup
 
 - `mcp__buffer__get_account` may return **more than one organization** on the account. Confirm which org owns the actual company LinkedIn page before listing channels — don't assume the first one. For Hackathon Hub, the page lives under the org owned by `support@hackathon-hub.de`, not a personal-email-owned org.

@@ -4,6 +4,8 @@ LinkedIn marketing content and content pipelines for Hackathon Hub. No app code 
 
 ## Weekly roundup pipeline ("New hackathons in Europe")
 
+**Start here for a weekly run: [`WEEKLY-ROUNDUP.md`](WEEKLY-ROUNDUP.md)**. It is the step-by-step runbook (parse → carousel → PNGs → text posts → Buffer → commit), with the exact commands, Buffer IDs and posting slot. The sections below explain how the pieces fit together.
+
 A recurring LinkedIn post + matching visual carousel, published roughly weekly, covering newly-published hackathons across Europe grouped by region/country. The raw roundup now arrives pre-split into one raw paste per region (DACH, Western Europe, Northern Europe, Southern Europe, Central & Eastern Europe, Southeast Europe, plus one-off blocks like Online/Remote or NASA Space Apps) rather than one pan-Europe paste, since a single region alone can be dozens of events.
 
 Both deliverables below are consumers of one shared parse step, `hackathon-roundup-parse` (`.claude/skills/hackathon-roundup-parse/SKILL.md`): it takes one region's raw paste and produces `hackathon-spotlights/weekly-roundup-YYYY-MM-DD/<region-slug>/data.js`, plus a fidelity QA pass against the raw source. Every other skill below reads that `data.js` instead of re-parsing the raw text itself — the raw paste only ever gets parsed once per region, no matter how many of the four output files get built from it. If `data.js` doesn't exist yet for a region, the skill that needs it runs `hackathon-roundup-parse` first; a fresh raw paste for a region that already has a `data.js` is a refresh request (re-parse, overwrite).

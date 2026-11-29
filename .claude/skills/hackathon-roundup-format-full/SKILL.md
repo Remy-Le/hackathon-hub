@@ -15,6 +15,8 @@ Trigger when the user pastes a block of text shaped like the weekly "New hackath
 
 This skill renders from structured data — it doesn't parse the raw paste itself. Ensure `hackathon-spotlights/weekly-roundup-<published-since-date>/<region-slug>/data.js` exists for this region (run `hackathon-roundup-parse` first if it doesn't yet, or if the user just pasted fresh raw text for a region that already has a `data.js` — that's a refresh request). See `hackathon-roundup-parse` for the region-slug rule, the `data.js` shape, and its own fidelity QA against the raw source — city-exonym, date-hyphen, and price normalization already happened there; this skill only lays the already-normalized data out as bold-Unicode text. Rule 6 (outlier flagging) also already happened in that QA pass — no need to re-check it here.
 
+**Render with the script, not by hand:** `node hackathon-spotlights/render-posts.js --data=<path to data.js>` writes `post.md`, `post-compact.md` (plus `post-compact-single.md` when needed), `post-regions.md` and `first-comment.txt` next to `data.js` in one go, following the rules below. If a rule here changes, update `render-posts.js` to match. Full process: `WEEKLY-ROUNDUP.md`.
+
 ## Output contract
 
 Do not print the cleaned post inline in chat. Write it to one file instead:
