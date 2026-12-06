@@ -129,7 +129,7 @@ function extractLayoutParts(src) {
   return { cardCss, logoLine, flagsLine };
 }
 
-function buildRoundupHtml({ regions, week, period = 'this week', theme = null, single = null, extraFlags = {}, layoutsHtml, baseDir }) {
+function buildRoundupHtml({ regions, week, period = 'this week', theme = null, single = null, cover = 'square', extraFlags = {}, layoutsHtml, baseDir }) {
   const REGIONS = regions;
   const WEEK = week;
   const LABEL = regionLabel(REGIONS);
@@ -150,6 +150,12 @@ function buildRoundupHtml({ regions, week, period = 'this week', theme = null, s
   const HEADLINE_HTML = NON_COUNTRY
     ? `<span style="color:#1e96f0">\${TOTAL}</span> new ${escNode(NON_COUNTRY_WORD)} hackathons<br><span style="color:#1e96f0">${escNode(period)}</span>`
     : `<span style="color:#1e96f0">\${TOTAL}</span> new ${escNode(headlineWords(theme))}<br>in ${HEADLINE_LABEL_HTML} <span style="color:#1e96f0">${escNode(period)}</span>`;
+  // Portrait cover (--cover=portrait): 1350x2025 (2:3), the shape of LinkedIn's big left tile in a
+  // multi-image post, so the cover is never cropped. Headline gets more lines and a bigger size.
+  const PORTRAIT_HEADLINE_SIZE = Math.round(HEADLINE_SIZE * (bareLen(NON_COUNTRY ? NON_COUNTRY_WORD : LABEL) <= 12 ? 1.4 : 1.15));
+  const PORTRAIT_HEADLINE_HTML = NON_COUNTRY
+    ? HEADLINE_HTML
+    : `<span style="color:#1e96f0">\${TOTAL}</span> new<br>${escNode(headlineWords(theme))}<br>in ${HEADLINE_LABEL_HTML}<br><span style="color:#1e96f0">${escNode(period)}</span>`;
   const SUBLINE_HTML = NON_COUNTRY
     ? `Swipe through the cards →`
     : (REAL_COUNTRIES.length <= 4
@@ -222,7 +228,7 @@ function buildRoundupHtml({ regions, week, period = 'this week', theme = null, s
 
   <section class="variant">
     <h2><span>Option A</span> Carousel: one slide per region</h2>
-    <p class="desc">Cover + region slides, each a native 1350×1350 LinkedIn square.</p>
+    <p class="desc">${cover === 'portrait' ? 'Portrait 1350×2025 cover (2:3, shown uncropped as the first image of a LinkedIn multi-image post) + 1350×1350 region slides.' : 'Cover + region slides, each a native 1350×1350 LinkedIn square.'}</p>
     <div class="stage"><div class="slides" id="slidesA"></div></div>
   </section>
 </div>
@@ -234,6 +240,7 @@ const LABEL = ${JSON.stringify(LABEL)};
 const NON_COUNTRY = ${JSON.stringify(NON_COUNTRY)};
 const NON_COUNTRY_WORD = ${JSON.stringify(NON_COUNTRY_WORD)};
 const SHORT_TAGS = ${JSON.stringify(LONG_TO_SHORT_TAGS)};
+const COVER = ${JSON.stringify(cover)};
 const TOTAL = REGIONS.reduce((n,r)=>n+r.countries.reduce((m,c)=>m+c.events.length,0),0);
 const NCOUNTRIES = REGIONS.reduce((n,r)=>n+r.countries.filter(c=>c.code!=='online').length,0);
 const NREGIONS = REGIONS.length;
@@ -270,7 +277,29 @@ function tags(list, sz, price, perks){
 }
 
 /* ---------- Option A : carousel ---------- */
+function slideCoverPortrait(){
+  const rows = REGIONS.map(r=>{
+    const n = r.countries.reduce((m,c)=>m+c.events.length,0);
+    return \`<div style="display:flex;align-items:center;gap:26px;padding:20px 0;border-top:1px solid rgba(255,255,255,.12)">
+      <div style="width:240px;flex:none">\${flagRow(r.countries.filter(c=>c.events.length).map(c=>c.code),34)}</div>
+      <div style="flex:1;font-size:38px;font-weight:700;line-height:1.15">\${esc(regionDisplayName(r))}</div>
+      <div style="font-size:38px;font-weight:800;color:#1e96f0;font-variant-numeric:tabular-nums">\${n}</div></div>\`;
+  }).join("");
+  return \`<div class="card" style="height:2025px;padding:100px 96px">\${deco}<div class="inner">
+    \${brand(\`NEW HACKATHONS · ${DISPLAY_LABEL.toUpperCase()}\`)}
+    <div style="margin-top:110px">
+      <div class="foot-mono" style="font-size:26px">PUBLISHED · \${WEEK}</div>
+      <div style="font-size:${PORTRAIT_HEADLINE_SIZE}px;line-height:1.0;font-weight:900;letter-spacing:-.03em;margin:24px 0 0">${PORTRAIT_HEADLINE_HTML}</div>
+      <div style="font-size:36px;font-weight:600;color:#c7cad0;margin-top:40px;line-height:1.4">
+        ${SUBLINE_HTML}</div>
+    </div>
+    <div style="flex:1"></div>
+    <div style="border-bottom:1px solid rgba(255,255,255,.12)">\${rows}</div>
+    <div class="foot-mono" style="font-size:20px;margin-top:40px">→ ALL EVENTS + FILTER · LINK IN COMMENTS</div>
+  </div></div>\`;
+}
 function slideCover(){
+  if (COVER === 'portrait') return slideCoverPortrait();
   return \`<div class="card" style="height:1350px;padding:92px 96px">\${deco}<div class="inner">
     \${brand(\`NEW HACKATHONS · ${DISPLAY_LABEL.toUpperCase()}\`)}
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
@@ -598,6 +627,7 @@ if (require.main === module) {
     period: data.period || undefined,
     theme: data.theme || null,
     single: args.single || null,
+    cover: args.cover || 'square',
     extraFlags: data.extraFlags || {},
     layoutsHtml,
     baseDir: __dirname,
