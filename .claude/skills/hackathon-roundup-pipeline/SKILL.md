@@ -59,6 +59,8 @@ node build-new-roundup.js --data=weekly-roundup-<date>/<region-slug>/data.js --o
 
 Confirm it logs `done` and writes the HTML at `--out`.
 
+**Portrait cover (`--cover=portrait`)**: add it to every multi-slide carousel posted to LinkedIn as a multi-image post. With 3+ images LinkedIn shows the first image in a tall 2:3 tile on the left (mobile and desktop) and crops a square cover's sides. `--cover=portrait` makes the cover 1350×2025 (2:3): 4-line headline plus one row per region (flags, name, count). Region slides stay 1350×1350, and `render-pngs.js` needs no change (the cover PNG comes out 2700×4050). Not needed for `--single=b` (one image posts uncropped).
+
 ### Small regions: single-slide mode (format B)
 
 If the region has **4 events or fewer** (sum across all countries), don't ship the multi-page carousel. Build a single slide instead (giant count + one rounded card per event), with `--single=b`:
