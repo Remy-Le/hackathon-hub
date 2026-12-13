@@ -1,0 +1,6 @@
+All new events: https://hackathonhub.eu/events?addedSince=2026-12-07&addedUntil=2026-12-13
+DACH: https://hackathonhub.eu/events?addedSince=2026-12-07&addedUntil=2026-12-13&country=DE
+Western Europe: https://hackathonhub.eu/events?addedSince=2026-12-07&addedUntil=2026-12-13&country=FR%2CNL%2CGB
+Northern Europe: https://hackathonhub.eu/events?addedSince=2026-12-07&addedUntil=2026-12-13&country=DK%2CFI%2CSE
+Southern Europe: https://hackathonhub.eu/events?addedSince=2026-12-07&addedUntil=2026-12-13&country=IT%2CPT%2CSI%2CES
+Central & Eastern Europe: https://hackathonhub.eu/events?addedSince=2026-12-07&addedUntil=2026-12-13&country=PL%2CTR
