@@ -37,4 +37,4 @@ Tag naming differs deliberately between the two deliverables: `data.js` (and the
 ## Housekeeping
 
 - `hackathon-spotlights/node_modules/` (from the local `playwright` install) is gitignored — don't commit it, just `npm install playwright` again if a fresh checkout needs it.
-- `.agents/*.md` are marketing-skill context docs (ICP, positioning, etc.), not memory — static reference material, not auto-updated.
+- `.agents/*.md` are marketing-skill context docs (ICP, positioning, etc.), not memory — static reference material, not auto-updated. The exception is the LinkedIn stats log: `.agents/linkedin-post-stats.csv` (one row per sent post, from Buffer) and its summary `.agents/linkedin-analytics.md`, refreshed by hand with `hackathon-spotlights/export-post-stats.js` (steps in the summary file).
